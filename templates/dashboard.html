@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel Admin · La Carreta Food{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+    <div class="dashboard-container">
+
+        <!-- HEADER ADMIN -->
+        <div class="dashboard-header">
+            <h1><i class="fas fa-tachometer-alt"></i> Panel de Administración</h1>
+            <a href="{{ url_for('logout') }}" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="platos">
+                <i class="fas fa-utensils"></i> Platos
+            </button>
+            <button class="tab-btn" data-tab="categorias">
+                <i class="fas fa-list"></i> Categorías
+            </button>
+            <button class="tab-btn" data-tab="info">
+                <i class="fas fa-info-circle"></i> Información
+            </button>
+        </div>
+
+        <!-- TAB: PLATOS -->
+        <div class="tab-content active" id="tab-platos">
+            <h2>Agregar Plato</h2>
+            <form method="POST" action="{{ url_for('nuevo_plato') }}" enctype="multipart/form-data" class="admin-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre del plato</label>
+                        <input type="text" name="nombre" placeholder="Ej: Carreta Bufalera" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Precio</label>
+                        <input type="number" name="precio" placeholder="Ej: 15000" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea name="descripcion" placeholder="Describe el plato..." rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select name="categoria_id" required>
+                            {% for cat in categorias %}
+                                <option value="{{ cat.id }}">{{ cat.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Imagen</label>
+                        <input type="file" name="imagen" accept="image/*">
+                    </div>
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" name="disponible" id="disponible" checked>
+                    <label for="disponible">Disponible en el menú</label>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-plus"></i> Agregar Plato
+                </button>
+            </form>
+
+            <!-- LISTA DE PLATOS -->
+            <h2 style="margin-top:2rem">Platos registrados</h2>
+            <div class="tabla-container">
+                <table class="admin-tabla">
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th>Disponible</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plato in platos %}
+                        <tr>
+                            <td>
+                                {% if plato.imagen %}
+                                    <img src="{{ url_for('static', filename='images/' + plato.imagen) }}"
+                                         alt="{{ plato.nombre }}" height="50" style="border-radius:8px">
+                                {% else %}
+                                    <i class="fas fa-utensils" style="font-size:2rem;color:#ccc"></i>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ plato.nombre }}</strong></td>
+                            <td>{{ plato.categoria.nombre }}</td>
+                            <td>${{ "{:,}".format(plato.precio) }}</td>
+                            <td>
+                                {% if plato.disponible %}
+                                    <span class="badge-verde">Sí</span>
+                                {% else %}
+                                    <span class="badge-rojo">No</span>
+                                {% endif %}
+                            </td>
+                            <td class="acciones">
+                                <a href="{{ url_for('editar_plato', id=plato.id) }}" class="btn-editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{{ url_for('eliminar_plato', id=plato.id) }}"
+                                   onclick="return confirm('¿Eliminar este plato?')"
+                                   class="btn-eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB: CATEGORÍAS -->
+        <div class="tab-content" id="tab-categorias">
+            <h2>Nueva Categoría</h2>
+            <form method="POST" action="{{ url_for('nueva_categoria') }}" class="admin-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre de la categoría</label>
+                        <input type="text" name="nombre" placeholder="Ej: Hamburguesas" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Orden (número)</label>
+                        <input type="number" name="orden" placeholder="Ej: 1" value="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-plus"></i> Agregar Categoría
+                </button>
+            </form>
+
+            <h2 style="margin-top:2rem">Categorías registradas</h2>
+            <div class="tabla-container">
+                <table class="admin-tabla">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Orden</th>
+                            <th>Platos</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categorias %}
+                        <tr>
+                            <td><strong>{{ cat.nombre }}</strong></td>
+                            <td>{{ cat.orden }}</td>
+                            <td>{{ cat.platos|length }}</td>
+                            <td>
+                                <a href="{{ url_for('eliminar_categoria', id=cat.id) }}"
+                                   onclick="return confirm('¿Eliminar esta categoría?')"
+                                   class="btn-eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB: INFORMACIÓN -->
+        <div class="tab-content" id="tab-info">
+            <h2>Información del Restaurante</h2>
+            <form method="POST" action="{{ url_for('actualizar_info') }}" class="admin-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Teléfono</label>
+                        <input type="text" name="telefono" value="{{ info.get('telefono', '') }}">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fab fa-whatsapp"></i> WhatsApp</label>
+                        <input type="text" name="whatsapp" value="{{ info.get('whatsapp', '') }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Dirección</label>
+                    <input type="text" name="direccion" value="{{ info.get('direccion', '') }}">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-clock"></i> Horario</label>
+                    <input type="text" name="horario" value="{{ info.get('horario', '') }}">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fab fa-instagram"></i> Instagram</label>
+                        <input type="text" name="instagram" value="{{ info.get('instagram', '') }}">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fab fa-facebook"></i> Facebook</label>
+                        <input type="text" name="facebook" value="{{ info.get('facebook', '') }}">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+            </form>
+            <hr style="margin: 1.5rem 0">
+<h3 style="font-family:var(--font-title); margin-bottom:1rem; text-transform:uppercase">Logo del Restaurante</h3>
+<form method="POST" action="{{ url_for('actualizar_logo') }}" enctype="multipart/form-data" class="admin-form" style="box-shadow:none; padding:0">
+    <div class="form-group">
+        <label>Subir nuevo logo</label>
+        <input type="file" name="logo" accept="image/*">
+        <small>El logo actual se reemplazará automáticamente</small>
+    </div>
+    <button type="submit" class="btn-primary">
+        <i class="fas fa-image"></i> Actualizar Logo
+    </button>
+</form>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

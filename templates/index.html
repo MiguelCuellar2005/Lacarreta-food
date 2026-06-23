@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}La Carreta Food · Sabor que nos mueve{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">Aquí el hambre<br><span>no sobrevive</span></h1>
+        <p class="hero-sub">100% Carne de Búfalo · Garzón, Huila</p>
+        <div class="hero-btns">
+            <a href="{{ url_for('menu') }}" class="btn-primary">Ver Menú</a>
+            <a href="https://wa.me/573125228192" target="_blank" class="btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> Pedir por WhatsApp
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORÍAS DESTACADAS -->
+<section class="categorias-home" id="menu-preview">
+    <div class="section-header">
+        <h2>Nuestro Menú</h2>
+        <p>Descubre todos nuestros sabores</p>
+    </div>
+    <div class="categorias-grid">
+        {% for categoria in categorias %}
+            {% if categoria.platos %}
+            <a href="{{ url_for('menu') }}#{{ categoria.nombre|lower|replace(' ', '-') }}" class="categoria-card">
+                {% if categoria.platos[0].imagen %}
+                    <img src="{{ url_for('static', filename='images/' + categoria.platos[0].imagen) }}" alt="{{ categoria.nombre }}">
+                {% else %}
+                    <div class="categoria-placeholder"></div>
+                {% endif %}
+                <div class="categoria-overlay">
+                    <h3>{{ categoria.nombre }}</h3>
+                    <span>{{ categoria.platos|length }} platos</span>
+                </div>
+            </a>
+            {% endif %}
+        {% endfor %}
+    </div>
+    <div class="ver-mas">
+        <a href="{{ url_for('menu') }}" class="btn-primary">Ver Menú Completo</a>
+    </div>
+</section>
+
+<!-- NOSOTROS -->
+<section class="nosotros" id="nosotros">
+    <div class="nosotros-container">
+        <div class="nosotros-texto">
+            <h2>¿Por qué La Carreta?</h2>
+            <p>Somos un restaurante 100% carne de búfalo, orgullo huilense. Nuestra misión es ofrecerte el mejor sabor con ingredientes frescos y recetas únicas que te harán volver.</p>
+            <ul class="beneficios-lista">
+                <li><i class="fas fa-check-circle"></i> 100% Carne de Búfalo</li>
+                <li><i class="fas fa-check-circle"></i> 55% menos calorías</li>
+                <li><i class="fas fa-check-circle"></i> 11% más proteína</li>
+                <li><i class="fas fa-check-circle"></i> 70% más minerales</li>
+            </ul>
+        </div>
+        <div class="nosotros-imagen">
+            <img src="{{ url_for('static', filename='images/local.jpg') }}" alt="Local La Carreta Food">
+        </div>
+    </div>
+</section>
+
+<!-- CONTACTO -->
+<section class="contacto" id="contacto">
+    <div class="section-header">
+        <h2>Visítanos</h2>
+        <p>Te esperamos con el mejor sabor</p>
+    </div>
+    <div class="contacto-grid">
+        <div class="contacto-info">
+            <div class="info-card">
+                <i class="fas fa-map-marker-alt"></i>
+                <h3>Dirección</h3>
+                <p>Cra 6 No 3-05 B/El Progreso<br>Garzón, Huila</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-clock"></i>
+                <h3>Horario</h3>
+                <p>Lunes a Domingo<br>Desde las 5:00 p.m.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-phone"></i>
+                <h3>Contacto</h3>
+                <p>312 522 8192</p>
+                <a href="https://wa.me/573125228192" target="_blank" class="btn-whatsapp-small">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+            </div>
+        </div>
+        <div class="contacto-mapa">
+            <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3986.0!2d-75.6!3d2.2!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMsKwMTInMDAuMCJOIDc1wrAzNicwMC4wIlc!5e0!3m2!1ses!2sco!4v1"
+                width="100%" height="350" style="border:0; border-radius:12px;"
+                allowfullscreen="" loading="lazy">
+            </iframe>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

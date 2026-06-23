@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Menú · La Carreta Food{% endblock %}
+
+{% block content %}
+
+<!-- HERO MENÚ -->
+<section class="hero-menu">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1>Nuestro Menú</h1>
+        <p>100% Carne de Búfalo · Sabor que nos mueve</p>
+    </div>
+</section>
+
+<!-- FILTROS -->
+<section class="menu-filtros">
+    <div class="filtros-container">
+        <button class="filtro-btn active" data-categoria="todos">Todos</button>
+        {% for categoria in categorias %}
+            <button class="filtro-btn" data-categoria="{{ categoria.id }}">
+                {{ categoria.nombre }}
+            </button>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- PLATOS -->
+<section class="menu-section">
+    <div class="menu-container">
+        {% for categoria in categorias %}
+            {% if categoria.platos %}
+            <div class="categoria-seccion" id="{{ categoria.nombre|lower|replace(' ', '-') }}" data-categoria="{{ categoria.id }}">
+                <h2 class="categoria-titulo">{{ categoria.nombre }}</h2>
+                <div class="platos-grid">
+                    {% for plato in categoria.platos %}
+                        {% if plato.disponible %}
+                        <div class="plato-card">
+                            {% if plato.imagen %}
+                                <img src="{{ url_for('static', filename='images/' + plato.imagen) }}" alt="{{ plato.nombre }}">
+                            {% else %}
+                                <div class="plato-sin-imagen">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                            {% endif %}
+                            <div class="plato-info">
+                                <h3>{{ plato.nombre }}</h3>
+                                {% if plato.descripcion %}
+                                    <p>{{ plato.descripcion }}</p>
+                                {% endif %}
+                                <div class="plato-footer">
+                                    <span class="precio">${{ "{:,}".format(plato.precio) }}</span>
+                                    <a href="https://wa.me/573125228192?text=Hola!%20Quiero%20pedir%20{{ plato.nombre|urlencode }}"
+                                       target="_blank" class="btn-pedir">
+                                        <i class="fab fa-whatsapp"></i> Pedir
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}
