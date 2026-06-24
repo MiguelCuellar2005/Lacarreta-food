@@ -7,7 +7,8 @@ import os
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'lacarreta2026'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///lacarreta.db'
+import os
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///lacarreta.db')
 app.config['UPLOAD_FOLDER'] = 'static/images'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
@@ -223,6 +224,8 @@ def inicializar_db():
                 db.session.add(InfoRestaurante(clave=clave, valor=valor))
 
         db.session.commit()
+
+inicializar_db()
 
 if __name__ == '__main__':
     inicializar_db()
