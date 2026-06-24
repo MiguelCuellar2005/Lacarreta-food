@@ -225,8 +225,25 @@ def inicializar_db():
 
         db.session.commit()
 
-inicializar_db()
+with app.app_context():
+    db.create_all()
+    if not Admin.query.first():
+        admin = Admin(
+            username='admin',
+            password=generate_password_hash('lacarreta2026')
+        )
+        db.session.add(admin)
+        info_inicial = {
+            'telefono':  '312 522 8192',
+            'direccion': 'Cra 6 No 3-05 B/El Progreso, Garzón',
+            'horario':   'Lunes a Domingo desde las 5:00 p.m.',
+            'instagram': 'lacarretafoodgarzon',
+            'facebook':  'lacarretafoodgarzon',
+            'whatsapp':  '3125228192',
+        }
+        for clave, valor in info_inicial.items():
+            db.session.add(InfoRestaurante(clave=clave, valor=valor))
+        db.session.commit()
 
 if __name__ == '__main__':
-    inicializar_db()
     app.run(debug=True)
