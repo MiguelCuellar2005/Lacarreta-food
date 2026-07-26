@@ -44,7 +44,7 @@
                 <div class="form-group">
                     <label>Imagen actual</label>
                     {% if plato.imagen %}
-                        <img src="{{ url_for('static', filename='images/' + plato.imagen) }}"
+                        <img src="{{ plato.imagen if plato.imagen.startswith('http') else url_for('static', filename='images/' + plato.imagen) }}"
                              alt="{{ plato.nombre }}" height="80" style="border-radius:8px; display:block; margin-bottom:8px">
                     {% endif %}
                     <input type="file" name="imagen" accept="image/*">

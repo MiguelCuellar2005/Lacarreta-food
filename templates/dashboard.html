@@ -88,7 +88,7 @@
                         <tr>
                             <td>
                                 {% if plato.imagen %}
-                                    <img src="{{ url_for('static', filename='images/' + plato.imagen) }}"
+                                    <img src="{{ plato.imagen if plato.imagen.startswith('http') else url_for('static', filename='images/' + plato.imagen) }}"
                                          alt="{{ plato.nombre }}" height="50" style="border-radius:8px">
                                 {% else %}
                                     <i class="fas fa-utensils" style="font-size:2rem;color:#ccc"></i>
@@ -208,17 +208,17 @@
                 </button>
             </form>
             <hr style="margin: 1.5rem 0">
-<h3 style="font-family:var(--font-title); margin-bottom:1rem; text-transform:uppercase">Logo del Restaurante</h3>
-<form method="POST" action="{{ url_for('actualizar_logo') }}" enctype="multipart/form-data" class="admin-form" style="box-shadow:none; padding:0">
-    <div class="form-group">
-        <label>Subir nuevo logo</label>
-        <input type="file" name="logo" accept="image/*">
-        <small>El logo actual se reemplazará automáticamente</small>
-    </div>
-    <button type="submit" class="btn-primary">
-        <i class="fas fa-image"></i> Actualizar Logo
-    </button>
-</form>
+            <h3 style="font-family:var(--font-title); margin-bottom:1rem; text-transform:uppercase">Logo del Restaurante</h3>
+            <form method="POST" action="{{ url_for('actualizar_logo') }}" enctype="multipart/form-data" class="admin-form" style="box-shadow:none; padding:0">
+                <div class="form-group">
+                    <label>Subir nuevo logo</label>
+                    <input type="file" name="logo" accept="image/*">
+                    <small>El logo actual se reemplazará automáticamente</small>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-image"></i> Actualizar Logo
+                </button>
+            </form>
         </div>
 
     </div>

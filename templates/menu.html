@@ -37,7 +37,7 @@
                         {% if plato.disponible %}
                         <div class="plato-card">
                             {% if plato.imagen %}
-                                <img src="{{ url_for('static', filename='images/' + plato.imagen) }}" alt="{{ plato.nombre }}">
+                                <img src="{{ plato.imagen if plato.imagen.startswith('http') else url_for('static', filename='images/' + plato.imagen) }}" alt="{{ plato.nombre }}">
                             {% else %}
                                 <div class="plato-sin-imagen">
                                     <i class="fas fa-utensils"></i>
