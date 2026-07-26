@@ -6,8 +6,8 @@ from werkzeug.utils import secure_filename
 import os
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'lacarreta2026'
-import os
+app.config['SECRET_KEY'] = os.environ.get('Secret_key', 'clave-local-desarrollo')
+
 DATABASE_URL = os.environ.get('DATABASE_URL', 'sqlite:///lacarreta.db')
 if DATABASE_URL.startswith('postgres://'):
     DATABASE_URL = DATABASE_URL.replace('postgres://', 'postgresql+psycopg2://', 1)
@@ -212,7 +212,7 @@ def inicializar_db():
         if not Admin.query.first():
             admin = Admin(
                 username='admin',
-                password=generate_password_hash('lacarreta2026')
+                password=generate_password_hash(os.environ.get('ADMIN_PASSWORD', 'admin1234'))
             )
             db.session.add(admin)
 
@@ -235,7 +235,7 @@ with app.app_context():
     if not Admin.query.first():
         admin = Admin(
             username='admin',
-            password=generate_password_hash('lacarreta2026')
+            password=generate_password_hash(os.environ.get('ADMIN_PASSWORD', 'admin1234'))
         )
         db.session.add(admin)
         info_inicial = {
