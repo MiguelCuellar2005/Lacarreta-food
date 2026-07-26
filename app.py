@@ -4,9 +4,18 @@ from flask_login import LoginManager, UserMixin, login_user, logout_user, login_
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import os
+import cloudinary
+import cloudinary.uploader
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('Secret_key', 'clave-local-desarrollo')
+
+cloudinary.config(
+    cloud_name = os.environ.get('CLOUDINARY_CLOUD_NAME'),
+    api_key    = os.environ.get('CLOUDINARY_API_KEY'),
+    api_secret = os.environ.get('CLOUDINARY_API_SECRET'),
+    secure     = True
+)
 
 DATABASE_URL = os.environ.get('DATABASE_URL', 'sqlite:///lacarreta.db')
 if DATABASE_URL.startswith('postgres://'):
@@ -128,18 +137,17 @@ def nuevo_plato():
     precio       = request.form['precio']
     categoria_id = request.form['categoria_id']
     disponible   = 'disponible' in request.form
-    imagen_nombre = None
+    imagen_url = None
 
     if 'imagen' in request.files:
         file = request.files['imagen']
         if file.filename != '':
-            filename = secure_filename(file.filename)
-            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-            imagen_nombre = filename
+            resultado = cloudinary.uploader.upload(file, folder='lacarreta')
+            imagen_url = resultado['secure_url']
 
     plato = Plato(nombre=nombre, descripcion=descripcion,
                   precio=int(precio), categoria_id=int(categoria_id),
-                  disponible=disponible, imagen=imagen_nombre)
+                  disponible=disponible, imagen=imagen_url)
     db.session.add(plato)
     db.session.commit()
     flash('Plato agregado correctamente')
@@ -168,9 +176,8 @@ def editar_plato(id):
         if 'imagen' in request.files:
             file = request.files['imagen']
             if file.filename != '':
-                filename = secure_filename(file.filename)
-                file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-                plato.imagen = filename
+                resultado = cloudinary.uploader.upload(file, folder='lacarreta')
+                plato.imagen = resultado['secure_url']
         db.session.commit()
         flash('Plato actualizado')
         return redirect(url_for('dashboard'))
@@ -199,8 +206,13 @@ def actualizar_logo():
     if 'logo' in request.files:
         file = request.files['logo']
         if file.filename != '':
-            filename = 'logo.png'
-            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+            resultado = cloudinary.uploader.upload(file, folder='lacarreta', public_id='logo', overwrite=True)
+            info = InfoRestaurante.query.filter_by(clave='logo_url').first()
+            if info:
+                info.valor = resultado['secure_url']
+            else:
+                db.session.add(InfoRestaurante(clave='logo_url', valor=resultado['secure_url']))
+            db.session.commit()
             flash('Logo actualizado correctamente')
     return redirect(url_for('dashboard'))
 
