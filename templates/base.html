@@ -14,10 +14,14 @@
     <nav class="navbar">
         <div class="nav-container">
             <a href="{{ url_for('index') }}" class="nav-logo">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="La Carreta Food" height="60">
+                {% if info is defined and info.get('logo_url') %}
+                    <img src="{{ info.get('logo_url')|replace('/upload/', '/upload/f_auto,q_auto,w_300/') }}" alt="La Carreta Food" height="60">
+                {% else %}
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="La Carreta Food" height="60">
+                {% endif %}
             </a>
-            <button class="nav-toggle" id="navToggle">
-                <i class="fas fa-bars"></i>
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="navMenu">
+                <i class="fas fa-bars" aria-hidden="true"></i>
             </button>
             <ul class="nav-menu" id="navMenu">
                 <li><a href="{{ url_for('index') }}" class="nav-link">Inicio</a></li>
@@ -25,8 +29,8 @@
                 <li><a href="#nosotros" class="nav-link">Nosotros</a></li>
                 <li><a href="#contacto" class="nav-link">Contacto</a></li>
                 <li>
-                    <a href="https://wa.me/573125228192" target="_blank" class="nav-btn">
-                        <i class="fab fa-whatsapp"></i> Pedir Ya
+                    <a href="https://wa.me/573125228192" target="_blank" rel="noopener noreferrer" class="nav-btn">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i> Pedir Ya
                     </a>
                 </li>
             </ul>
@@ -36,7 +40,7 @@
     <!-- MENSAJES FLASH -->
     {% with messages = get_flashed_messages() %}
         {% if messages %}
-            <div class="flash-messages">
+            <div class="flash-messages" role="status" aria-live="polite">
                 {% for message in messages %}
                     <div class="flash">{{ message }}</div>
                 {% endfor %}
@@ -45,31 +49,37 @@
     {% endwith %}
 
     <!-- CONTENIDO -->
-    {% block content %}{% endblock %}
+    <main>
+        {% block content %}{% endblock %}
+    </main>
 
     <!-- FOOTER -->
     <footer class="footer">
         <div class="footer-container">
             <div class="footer-logo">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="La Carreta Food" height="80">
+                {% if info is defined and info.get('logo_url') %}
+                    <img src="{{ info.get('logo_url')|replace('/upload/', '/upload/f_auto,q_auto,w_300/') }}" alt="La Carreta Food" height="80">
+                {% else %}
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="La Carreta Food" height="80">
+                {% endif %}
                 <p class="footer-slogan">Sabor que nos mueve</p>
             </div>
             <div class="footer-info">
                 <h3>Encuéntranos</h3>
-                <p><i class="fas fa-map-marker-alt"></i> Cra 6 No 3-05 B/El Progreso, Garzón</p>
-                <p><i class="fas fa-clock"></i> Lunes a Domingo desde las 5:00 p.m.</p>
-                <p><i class="fas fa-phone"></i> 312 522 8192</p>
+                <p><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Cra 6 No 3-05 B/El Progreso, Garzón</p>
+                <p><i class="fas fa-clock" aria-hidden="true"></i> Lunes a Domingo desde las 5:00 p.m.</p>
+                <p><i class="fas fa-phone" aria-hidden="true"></i> 312 522 8192</p>
             </div>
             <div class="footer-social">
                 <h3>Síguenos</h3>
-                <a href="https://instagram.com/lacarretafoodgarzon" target="_blank">
-                    <i class="fab fa-instagram"></i> @lacarretafoodgarzon
+                <a href="https://instagram.com/lacarretafoodgarzon" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-instagram" aria-hidden="true"></i> @lacarretafoodgarzon
                 </a>
-                <a href="https://facebook.com/lacarretafoodgarzon" target="_blank">
-                    <i class="fab fa-facebook"></i> lacarretafoodgarzon
+                <a href="https://facebook.com/lacarretafoodgarzon" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-facebook" aria-hidden="true"></i> lacarretafoodgarzon
                 </a>
-                <a href="https://wa.me/573125228192" target="_blank">
-                    <i class="fab fa-whatsapp"></i> Escríbenos
+                <a href="https://wa.me/573125228192" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-whatsapp" aria-hidden="true"></i> Escríbenos
                 </a>
             </div>
         </div>

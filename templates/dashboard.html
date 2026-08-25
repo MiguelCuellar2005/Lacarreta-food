@@ -9,55 +9,55 @@
 
         <!-- HEADER ADMIN -->
         <div class="dashboard-header">
-            <h1><i class="fas fa-tachometer-alt"></i> Panel de Administración</h1>
+            <h1><i class="fas fa-tachometer-alt" aria-hidden="true"></i> Panel de Administración</h1>
             <a href="{{ url_for('logout') }}" class="btn-logout">
-                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Cerrar Sesión
             </a>
         </div>
 
         <!-- TABS -->
-        <div class="tabs">
-            <button class="tab-btn active" data-tab="platos">
-                <i class="fas fa-utensils"></i> Platos
+        <div class="tabs" role="tablist" aria-label="Secciones del panel">
+            <button class="tab-btn active" data-tab="platos" role="tab" id="tabbtn-platos" aria-selected="true" aria-controls="tab-platos">
+                <i class="fas fa-utensils" aria-hidden="true"></i> Platos
             </button>
-            <button class="tab-btn" data-tab="categorias">
-                <i class="fas fa-list"></i> Categorías
+            <button class="tab-btn" data-tab="categorias" role="tab" id="tabbtn-categorias" aria-selected="false" aria-controls="tab-categorias">
+                <i class="fas fa-list" aria-hidden="true"></i> Categorías
             </button>
-            <button class="tab-btn" data-tab="info">
-                <i class="fas fa-info-circle"></i> Información
+            <button class="tab-btn" data-tab="info" role="tab" id="tabbtn-info" aria-selected="false" aria-controls="tab-info">
+                <i class="fas fa-info-circle" aria-hidden="true"></i> Información
             </button>
         </div>
 
         <!-- TAB: PLATOS -->
-        <div class="tab-content active" id="tab-platos">
+        <div class="tab-content active" id="tab-platos" role="tabpanel" aria-labelledby="tabbtn-platos">
             <h2>Agregar Plato</h2>
             <form method="POST" action="{{ url_for('nuevo_plato') }}" enctype="multipart/form-data" class="admin-form">
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Nombre del plato</label>
-                        <input type="text" name="nombre" placeholder="Ej: Carreta Bufalera" required>
+                        <label for="plato-nombre">Nombre del plato</label>
+                        <input type="text" id="plato-nombre" name="nombre" placeholder="Ej: Carreta Bufalera" required>
                     </div>
                     <div class="form-group">
-                        <label>Precio</label>
-                        <input type="number" name="precio" placeholder="Ej: 15000" required>
+                        <label for="plato-precio">Precio</label>
+                        <input type="number" id="plato-precio" name="precio" placeholder="Ej: 15000" required>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Descripción</label>
-                    <textarea name="descripcion" placeholder="Describe el plato..." rows="3"></textarea>
+                    <label for="plato-descripcion">Descripción</label>
+                    <textarea id="plato-descripcion" name="descripcion" placeholder="Describe el plato..." rows="3"></textarea>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Categoría</label>
-                        <select name="categoria_id" required>
+                        <label for="plato-categoria">Categoría</label>
+                        <select id="plato-categoria" name="categoria_id" required>
                             {% for cat in categorias %}
                                 <option value="{{ cat.id }}">{{ cat.nombre }}</option>
                             {% endfor %}
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Imagen</label>
-                        <input type="file" name="imagen" accept="image/*">
+                        <label for="plato-imagen">Imagen</label>
+                        <input type="file" id="plato-imagen" name="imagen" accept="image/*">
                     </div>
                 </div>
                 <div class="form-group checkbox-group">
@@ -65,12 +65,12 @@
                     <label for="disponible">Disponible en el menú</label>
                 </div>
                 <button type="submit" class="btn-primary">
-                    <i class="fas fa-plus"></i> Agregar Plato
+                    <i class="fas fa-plus" aria-hidden="true"></i> Agregar Plato
                 </button>
             </form>
 
             <!-- LISTA DE PLATOS -->
-            <h2 style="margin-top:2rem">Platos registrados</h2>
+            <h2 class="seccion-siguiente">Platos registrados</h2>
             <div class="tabla-container">
                 <table class="admin-tabla">
                     <thead>
@@ -88,10 +88,10 @@
                         <tr>
                             <td>
                                 {% if plato.imagen %}
-                                    <img src="{{ plato.imagen if plato.imagen.startswith('http') else url_for('static', filename='images/' + plato.imagen) }}"
-                                         alt="{{ plato.nombre }}" height="50" style="border-radius:8px">
+                                    <img src="{{ plato.imagen|replace('/upload/', '/upload/f_auto,q_auto,w_150/') if plato.imagen.startswith('http') else url_for('static', filename='images/' + plato.imagen) }}"
+                                         alt="{{ plato.nombre }}" height="50" loading="lazy" class="thumb-preview">
                                 {% else %}
-                                    <i class="fas fa-utensils" style="font-size:2rem;color:#ccc"></i>
+                                    <i class="fas fa-utensils icono-sin-imagen" aria-hidden="true"></i>
                                 {% endif %}
                             </td>
                             <td><strong>{{ plato.nombre }}</strong></td>
@@ -105,13 +105,13 @@
                                 {% endif %}
                             </td>
                             <td class="acciones">
-                                <a href="{{ url_for('editar_plato', id=plato.id) }}" class="btn-editar">
-                                    <i class="fas fa-edit"></i>
+                                <a href="{{ url_for('editar_plato', id=plato.id) }}" class="btn-editar" aria-label="Editar {{ plato.nombre }}">
+                                    <i class="fas fa-edit" aria-hidden="true"></i>
                                 </a>
                                 <a href="{{ url_for('eliminar_plato', id=plato.id) }}"
                                    onclick="return confirm('¿Eliminar este plato?')"
-                                   class="btn-eliminar">
-                                    <i class="fas fa-trash"></i>
+                                   class="btn-eliminar" aria-label="Eliminar {{ plato.nombre }}">
+                                    <i class="fas fa-trash" aria-hidden="true"></i>
                                 </a>
                             </td>
                         </tr>
@@ -122,25 +122,25 @@
         </div>
 
         <!-- TAB: CATEGORÍAS -->
-        <div class="tab-content" id="tab-categorias">
+        <div class="tab-content" id="tab-categorias" role="tabpanel" aria-labelledby="tabbtn-categorias" hidden>
             <h2>Nueva Categoría</h2>
             <form method="POST" action="{{ url_for('nueva_categoria') }}" class="admin-form">
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Nombre de la categoría</label>
-                        <input type="text" name="nombre" placeholder="Ej: Hamburguesas" required>
+                        <label for="cat-nombre">Nombre de la categoría</label>
+                        <input type="text" id="cat-nombre" name="nombre" placeholder="Ej: Hamburguesas" required>
                     </div>
                     <div class="form-group">
-                        <label>Orden (número)</label>
-                        <input type="number" name="orden" placeholder="Ej: 1" value="0">
+                        <label for="cat-orden">Orden (número)</label>
+                        <input type="number" id="cat-orden" name="orden" placeholder="Ej: 1" value="0">
                     </div>
                 </div>
                 <button type="submit" class="btn-primary">
-                    <i class="fas fa-plus"></i> Agregar Categoría
+                    <i class="fas fa-plus" aria-hidden="true"></i> Agregar Categoría
                 </button>
             </form>
 
-            <h2 style="margin-top:2rem">Categorías registradas</h2>
+            <h2 class="seccion-siguiente">Categorías registradas</h2>
             <div class="tabla-container">
                 <table class="admin-tabla">
                     <thead>
@@ -160,8 +160,8 @@
                             <td>
                                 <a href="{{ url_for('eliminar_categoria', id=cat.id) }}"
                                    onclick="return confirm('¿Eliminar esta categoría?')"
-                                   class="btn-eliminar">
-                                    <i class="fas fa-trash"></i>
+                                   class="btn-eliminar" aria-label="Eliminar {{ cat.nombre }}">
+                                    <i class="fas fa-trash" aria-hidden="true"></i>
                                 </a>
                             </td>
                         </tr>
@@ -172,51 +172,51 @@
         </div>
 
         <!-- TAB: INFORMACIÓN -->
-        <div class="tab-content" id="tab-info">
+        <div class="tab-content" id="tab-info" role="tabpanel" aria-labelledby="tabbtn-info" hidden>
             <h2>Información del Restaurante</h2>
             <form method="POST" action="{{ url_for('actualizar_info') }}" class="admin-form">
                 <div class="form-row">
                     <div class="form-group">
-                        <label><i class="fas fa-phone"></i> Teléfono</label>
-                        <input type="text" name="telefono" value="{{ info.get('telefono', '') }}">
+                        <label for="info-telefono"><i class="fas fa-phone" aria-hidden="true"></i> Teléfono</label>
+                        <input type="text" id="info-telefono" name="telefono" value="{{ info.get('telefono', '') }}">
                     </div>
                     <div class="form-group">
-                        <label><i class="fab fa-whatsapp"></i> WhatsApp</label>
-                        <input type="text" name="whatsapp" value="{{ info.get('whatsapp', '') }}">
+                        <label for="info-whatsapp"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</label>
+                        <input type="text" id="info-whatsapp" name="whatsapp" value="{{ info.get('whatsapp', '') }}">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-map-marker-alt"></i> Dirección</label>
-                    <input type="text" name="direccion" value="{{ info.get('direccion', '') }}">
+                    <label for="info-direccion"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Dirección</label>
+                    <input type="text" id="info-direccion" name="direccion" value="{{ info.get('direccion', '') }}">
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-clock"></i> Horario</label>
-                    <input type="text" name="horario" value="{{ info.get('horario', '') }}">
+                    <label for="info-horario"><i class="fas fa-clock" aria-hidden="true"></i> Horario</label>
+                    <input type="text" id="info-horario" name="horario" value="{{ info.get('horario', '') }}">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label><i class="fab fa-instagram"></i> Instagram</label>
-                        <input type="text" name="instagram" value="{{ info.get('instagram', '') }}">
+                        <label for="info-instagram"><i class="fab fa-instagram" aria-hidden="true"></i> Instagram</label>
+                        <input type="text" id="info-instagram" name="instagram" value="{{ info.get('instagram', '') }}">
                     </div>
                     <div class="form-group">
-                        <label><i class="fab fa-facebook"></i> Facebook</label>
-                        <input type="text" name="facebook" value="{{ info.get('facebook', '') }}">
+                        <label for="info-facebook"><i class="fab fa-facebook" aria-hidden="true"></i> Facebook</label>
+                        <input type="text" id="info-facebook" name="facebook" value="{{ info.get('facebook', '') }}">
                     </div>
                 </div>
                 <button type="submit" class="btn-primary">
-                    <i class="fas fa-save"></i> Guardar Cambios
+                    <i class="fas fa-save" aria-hidden="true"></i> Guardar Cambios
                 </button>
             </form>
-            <hr style="margin: 1.5rem 0">
-            <h3 style="font-family:var(--font-title); margin-bottom:1rem; text-transform:uppercase">Logo del Restaurante</h3>
-            <form method="POST" action="{{ url_for('actualizar_logo') }}" enctype="multipart/form-data" class="admin-form" style="box-shadow:none; padding:0">
+            <hr class="separador">
+            <h3 class="subtitulo-logo">Logo del Restaurante</h3>
+            <form method="POST" action="{{ url_for('actualizar_logo') }}" enctype="multipart/form-data" class="admin-form admin-form--plano">
                 <div class="form-group">
-                    <label>Subir nuevo logo</label>
-                    <input type="file" name="logo" accept="image/*">
+                    <label for="logo-file">Subir nuevo logo</label>
+                    <input type="file" id="logo-file" name="logo" accept="image/*">
                     <small>El logo actual se reemplazará automáticamente</small>
                 </div>
                 <button type="submit" class="btn-primary">
-                    <i class="fas fa-image"></i> Actualizar Logo
+                    <i class="fas fa-image" aria-hidden="true"></i> Actualizar Logo
                 </button>
             </form>
         </div>

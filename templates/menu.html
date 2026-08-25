@@ -15,10 +15,10 @@
 
 <!-- FILTROS -->
 <section class="menu-filtros">
-    <div class="filtros-container">
-        <button class="filtro-btn active" data-categoria="todos">Todos</button>
+    <div class="filtros-container" role="group" aria-label="Filtrar por categoría">
+        <button class="filtro-btn active" data-categoria="todos" aria-pressed="true">Todos</button>
         {% for categoria in categorias %}
-            <button class="filtro-btn" data-categoria="{{ categoria.id }}">
+            <button class="filtro-btn" data-categoria="{{ categoria.id }}" aria-pressed="false">
                 {{ categoria.nombre }}
             </button>
         {% endfor %}
@@ -37,10 +37,10 @@
                         {% if plato.disponible %}
                         <div class="plato-card">
                             {% if plato.imagen %}
-                                <img src="{{ plato.imagen if plato.imagen.startswith('http') else url_for('static', filename='images/' + plato.imagen) }}" alt="{{ plato.nombre }}">
+                                <img src="{{ plato.imagen|replace('/upload/', '/upload/f_auto,q_auto,w_600/') if plato.imagen.startswith('http') else url_for('static', filename='images/' + plato.imagen) }}" alt="{{ plato.nombre }}" loading="lazy">
                             {% else %}
                                 <div class="plato-sin-imagen">
-                                    <i class="fas fa-utensils"></i>
+                                    <i class="fas fa-utensils" aria-hidden="true"></i>
                                 </div>
                             {% endif %}
                             <div class="plato-info">
@@ -51,8 +51,8 @@
                                 <div class="plato-footer">
                                     <span class="precio">${{ "{:,}".format(plato.precio) }}</span>
                                     <a href="https://wa.me/573125228192?text=Hola!%20Quiero%20pedir%20{{ plato.nombre|urlencode }}"
-                                       target="_blank" class="btn-pedir">
-                                        <i class="fab fa-whatsapp"></i> Pedir
+                                       target="_blank" rel="noopener noreferrer" class="btn-pedir">
+                                        <i class="fab fa-whatsapp" aria-hidden="true"></i> Pedir
                                     </a>
                                 </div>
                             </div>

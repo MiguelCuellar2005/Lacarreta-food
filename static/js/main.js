@@ -4,7 +4,8 @@ const navMenu   = document.getElementById('navMenu');
 
 if (navToggle) {
     navToggle.addEventListener('click', () => {
-        navMenu.classList.toggle('active');
+        const abierto = navMenu.classList.toggle('active');
+        navToggle.setAttribute('aria-expanded', abierto);
     });
 }
 
@@ -23,11 +24,20 @@ tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
 
-        tabBtns.forEach(b => b.classList.remove('active'));
-        tabContents.forEach(c => c.classList.remove('active'));
+        tabBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+        });
+        tabContents.forEach(c => {
+            c.classList.remove('active');
+            c.hidden = true;
+        });
 
         btn.classList.add('active');
-        document.getElementById(`tab-${tab}`).classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        const panel = document.getElementById(`tab-${tab}`);
+        panel.classList.add('active');
+        panel.hidden = false;
     });
 });
 
@@ -39,18 +49,18 @@ filtroBtns.forEach(btn => {
     btn.addEventListener('click', () => {
         const categoria = btn.dataset.categoria;
 
-        filtroBtns.forEach(b => b.classList.remove('active'));
+        filtroBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
 
         if (categoria === 'todos') {
-            secciones.forEach(s => s.style.display = 'block');
+            secciones.forEach(s => { s.hidden = false; });
         } else {
             secciones.forEach(s => {
-                if (s.dataset.categoria === categoria) {
-                    s.style.display = 'block';
-                } else {
-                    s.style.display = 'none';
-                }
+                s.hidden = s.dataset.categoria !== categoria;
             });
         }
     });
