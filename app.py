@@ -1,11 +1,13 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
-from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from flask_login import login_user, logout_user, login_required
 from werkzeug.security import generate_password_hash, check_password_hash
-from werkzeug.utils import secure_filename
 import os
 import cloudinary
 import cloudinary.uploader
+
+from extensions import db, login_manager
+from models import Admin, Categoria, Plato, InfoRestaurante
+from bot import bot_bp
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('Secret_key', 'clave-local-desarrollo')
@@ -26,40 +28,11 @@ app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URL
 app.config['UPLOAD_FOLDER'] = 'static/images'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
-db = SQLAlchemy(app)
-login_manager = LoginManager(app)
+db.init_app(app)
+login_manager.init_app(app)
 login_manager.login_view = 'login'
 
-# ── Modelos ───────────────────────────────────────────────────────────────────
-
-class Admin(UserMixin, db.Model):
-    id       = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(50), unique=True, nullable=False)
-    password = db.Column(db.String(200), nullable=False)
-
-class Categoria(db.Model):
-    id       = db.Column(db.Integer, primary_key=True)
-    nombre   = db.Column(db.String(100), nullable=False)
-    orden    = db.Column(db.Integer, default=0)
-    platos   = db.relationship('Plato', backref='categoria', lazy=True)
-
-class Plato(db.Model):
-    id           = db.Column(db.Integer, primary_key=True)
-    nombre       = db.Column(db.String(100), nullable=False)
-    descripcion  = db.Column(db.String(300))
-    precio       = db.Column(db.Integer, nullable=False)
-    imagen       = db.Column(db.String(200))
-    disponible   = db.Column(db.Boolean, default=True)
-    categoria_id = db.Column(db.Integer, db.ForeignKey('categoria.id'), nullable=False)
-
-class InfoRestaurante(db.Model):
-    id        = db.Column(db.Integer, primary_key=True)
-    clave     = db.Column(db.String(50), unique=True, nullable=False)
-    valor     = db.Column(db.String(300))
-
-@login_manager.user_loader
-def load_user(user_id):
-    return Admin.query.get(int(user_id))
+app.register_blueprint(bot_bp)
 
 # ── Rutas públicas ────────────────────────────────────────────────────────────
 
@@ -217,30 +190,6 @@ def actualizar_logo():
     return redirect(url_for('dashboard'))
 
 # ── Inicializar base de datos ─────────────────────────────────────────────────
-
-def inicializar_db():
-    with app.app_context():
-        db.create_all()
-        if not Admin.query.first():
-            admin = Admin(
-                username='admin',
-                password=generate_password_hash(os.environ.get('ADMIN_PASSWORD', 'admin1234'))
-            )
-            db.session.add(admin)
-
-        info_inicial = {
-            'telefono':  '312 522 8192',
-            'direccion': 'Cra 6 No 3-05 B/El Progreso, Garzón',
-            'horario':   'Lunes a Domingo desde las 5:00 p.m.',
-            'instagram': 'lacarretafoodgarzon',
-            'facebook':  'lacarretafoodgarzon',
-            'whatsapp':  '3125228192',
-        }
-        for clave, valor in info_inicial.items():
-            if not InfoRestaurante.query.filter_by(clave=clave).first():
-                db.session.add(InfoRestaurante(clave=clave, valor=valor))
-
-        db.session.commit()
 
 with app.app_context():
     db.create_all()
